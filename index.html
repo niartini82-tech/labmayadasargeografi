@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya Geografi - SMA Negeri 1 Sukasada</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Mengunci rasio 16:9 dan mencegah scrolling global */
+        body {
+            overflow: hidden;
+            background-color: #0f172a;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .aspect-16-9 {
+            aspect-ratio: 16 / 9;
+        }
+        /* Kustomisasi Scrollbar Halus hanya untuk area teks teori/prosedur jika diperlukan */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #0d9488;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #0f766e;
+        }
+        /* Efek Denyut untuk Tombol Penting */
+        @keyframes pulse-teal {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+        }
+        .pulse-btn {
+            animation: pulse-teal 2s infinite;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center p-2 md:p-4">
+
+    <!-- Container Utama Lab Maya (Rasio Aspek 16:9 Terkunci) -->
+    <div id="lab-container" class="w-full max-w-[1280px] aspect-16-9 bg-slate-900 border border-teal-500/30 rounded-2xl shadow-2xl shadow-teal-950/20 flex flex-col overflow-hidden text-slate-100 relative">
+        
+        <!-- HEADER LAB -->
+        <header class="h-16 bg-slate-950 border-b border-teal-500/20 px-6 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-teal-950/50 border border-teal-500/40 rounded-lg text-teal-400">
+                    <i data-lucide="globe" class="w-6 h-6 animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-md md:text-lg font-bold tracking-wider text-teal-300 flex items-center gap-2">
+                        LAB MAYA GEOGRAFI <span class="text-xs bg-teal-900 text-teal-200 px-2 py-0.5 rounded-full border border-teal-600/30">FASE E</span>
+                    </h1>
+                    <p class="text-[10px] md:text-xs text-slate-400">SMA Negeri 1 Sukasada • Analisis Spasial & SIG</p>
+                </div>
+            </div>
+
+            <!-- TAB NAVIGATION -->
+            <nav class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('teori')" id="btn-teori" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-teal-400 bg-teal-950/40 border border-teal-500/30">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Teori
+                </button>
+                <button onclick="switchTab('prosedur')" id="btn-prosedur" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i> Prosedur
+                </button>
+                <button onclick="switchTab('simulasi')" id="btn-simulasi" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Simulasi
+                </button>
+                <button onclick="switchTab('lkpd')" id="btn-lkpd" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> LKPD
+                </button>
+                <button onclick="switchTab('pengembang')" id="btn-pengembang" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+                    <i data-lucide="user" class="w-4 h-4"></i> Pengembang
+                </button>
+            </nav>
+
+            <!-- SOUND & FULLSCREEN TOGGLE -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleMute()" id="sound-btn" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition-all" title="Aktif/Nonaktifkan Suara">
+                    <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition-all" title="Layar Penuh">
+                    <i data-lucide="maximize" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 overflow-hidden relative bg-slate-900/40">
+
+            <!-- TAB 1: TEORI -->
+            <section id="tab-teori" class="absolute inset-0 p-6 flex flex-col justify-between transition-all duration-300">
+                <div class="grid grid-cols-12 gap-6 flex-1 overflow-hidden">
+                    <div class="col-span-4 flex flex-col justify-between bg-slate-950/60 border border-slate-800 p-5 rounded-xl">
+                        <div>
+                            <div class="flex items-center gap-2 text-teal-400 mb-3">
+                                <i data-lucide="info" class="w-5 h-5"></i>
+                                <span class="text-xs font-semibold uppercase tracking-wider">Materi Pengantar</span>
+                            </div>
+                            <h2 class="text-xl font-bold text-white mb-2 leading-snug">Sistem Informasi Geografis (SIG)</h2>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Sistem Informasi Geografis (SIG) adalah sistem komputer yang dirancang untuk menangkap, menyimpan, memanipulasi, menganalisis, mengelola, dan menyajikan data geografis atau spasial.
+                            </p>
+                        </div>
+                        <div class="bg-teal-950/30 border border-teal-500/20 p-3 rounded-lg text-teal-300 text-xs mt-3">
+                            <span class="font-bold block mb-1">💡 Konsep Kunci:</span>
+                            Analisis tumpang susun (overlay) menggabungkan beberapa peta tematik untuk menghasilkan informasi keputusan baru yang akurat.
+                        </div>
+                    </div>
+
+                    <div class="col-span-8 bg-slate-950/30 border border-slate-800/80 rounded-xl p-5 overflow-y-auto custom-scroll flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-md font-semibold text-teal-300 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="layers-3" class="w-4 h-4"></i> Konsep Struktur Data Spasial (Layering)
+                            </h3>
+                            <div class="grid grid-cols-3 gap-3 mb-4 text-xs">
+                                <div class="p-3 bg-slate-900/80 border border-slate-800 rounded-lg">
+                                    <div class="text-teal-400 font-bold mb-1">1. Layer Topografi</div>
+                                    <p class="text-slate-400">Menunjukkan relief atau kemiringan lereng permukaan bumi. Sangat menentukan tingkat keamanan bencana.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900/80 border border-slate-800 rounded-lg">
+                                    <div class="text-sky-400 font-bold mb-1">2. Layer Hidrologi</div>
+                                    <p class="text-slate-400">Memetakan jaringan sungai, danau, dan sumber air untuk kebutuhan sanitasi dan analisis banjir.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900/80 border border-slate-800 rounded-lg">
+                                    <div class="text-amber-400 font-bold mb-1">3. Layer Pemukiman</div>
+                                    <p class="text-slate-400">Peta kepadatan penduduk dan persebaran bangunan guna menentukan titik pasar pengguna layanan.</p>
+                                </div>
+                            </div>
+                            <h3 class="text-xs font-semibold text-teal-300 mb-2">Metode Tumpang Susun (Overlay Peta)</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                Melalui penumpukan layer secara vertikal, komputer dapat menghitung korelasi logis antar wilayah. Misalnya, menentukan lahan yang **aman** (Topografi datar, jauh dari banjir) dan **strategis** (dekat jalan utama & pemukiman) untuk pembangunan **Fasilitas Umum (Rumah Sakit)**.
+                            </p>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="switchTab('prosedur')" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 pulse-btn">
+                                Pelajari Prosedur <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-6 flex items-center justify-between border-t border-slate-800 mt-4 pt-4 text-[10px] text-slate-500">
+                    <span>Laboratorium Maya Geografi - SMAN 1 Sukasada</span>
+                    <span>Modul 1: Pengenalan Analisis Spasial SIG</span>
+                </div>
+            </section>
+
+            <!-- TAB 2: PROSEDUR -->
+            <section id="tab-prosedur" class="absolute inset-0 p-6 flex flex-col justify-between transition-all duration-300 hidden">
+                <div class="grid grid-cols-12 gap-6 flex-1 overflow-hidden">
+                    <div class="col-span-5 flex flex-col justify-between bg-slate-950/60 border border-slate-800 p-5 rounded-xl">
+                        <div>
+                            <div class="flex items-center gap-2 text-teal-400 mb-3">
+                                <i data-lucide="activity" class="w-5 h-5"></i>
+                                <span class="text-xs font-semibold uppercase tracking-wider">Misi Praktikum</span>
+                            </div>
+                            <h2 class="text-xl font-bold text-white mb-2 leading-snug">Menemukan Lokasi Rumah Sakit Baru</h2>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                Anda berperan sebagai perencana wilayah Kabupaten Buleleng. Tugas Anda adalah mencari petak koordinat terbaik untuk membangun **Rumah Sakit Umum SMANSADA** berdasarkan kriteria geografis berikut:
+                            </p>
+                            <ul class="text-xs text-slate-400 space-y-2 list-disc pl-4">
+                                <li><strong class="text-teal-300">Aman Longsor:</strong> Tidak berada di wilayah lereng curam (Topografi Tinggi).</li>
+                                <li><strong class="text-sky-300">Bebas Banjir:</strong> Jarak aman dari jalur sungai (Layer Hidrologi).</li>
+                                <li><strong class="text-emerald-300">Aksesibilitas Tinggi:</strong> Harus dekat dengan jaringan jalan utama.</li>
+                                <li><strong class="text-amber-300">Dekat Target Pasien:</strong> Berada di dekat area pemukiman padat.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-950/20 border border-amber-500/20 p-3 rounded-lg text-amber-300 text-[11px]">
+                            ⚠️ Pastikan Anda membaca setiap langkah di sisi kanan sebelum mengaktifkan Simulasi.
+                        </div>
+                    </div>
+
+                    <div class="col-span-7 bg-slate-950/30 border border-slate-800/80 rounded-xl p-5 overflow-y-auto custom-scroll flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-md font-semibold text-teal-300 mb-4 flex items-center gap-1.5">
+                                <i data-lucide="list-ordered" class="w-4 h-4"></i> Panduan Langkah demi Langkah
+                            </h3>
+                            <div class="space-y-3 text-xs">
+                                <div class="flex gap-3 items-start">
+                                    <span class="w-5 h-5 bg-teal-900 border border-teal-500 text-teal-300 font-bold rounded-full flex items-center justify-center shrink-0">1</span>
+                                    <p class="text-slate-300 pt-0.5">Buka Tab <strong>Simulasi</strong> di menu navigasi atas.</p>
+                                </div>
+                                <div class="flex gap-3 items-start">
+                                    <span class="w-5 h-5 bg-teal-900 border border-teal-500 text-teal-300 font-bold rounded-full flex items-center justify-center shrink-0">2</span>
+                                    <p class="text-slate-300 pt-0.5">Gunakan panel kontrol di sebelah kiri untuk mengaktifkan/menonaktifkan masing-masing <strong>Layer Peta Tematik</strong> guna mengamati kondisi geografis wilayah.</p>
+                                </div>
+                                <div class="flex gap-3 items-start">
+                                    <span class="w-5 h-5 bg-teal-900 border border-teal-500 text-teal-300 font-bold rounded-full flex items-center justify-center shrink-0">3</span>
+                                    <p class="text-slate-300 pt-0.5">Aktifkan <strong>Alat Analisis Spasial (Overlay Mode)</strong> pada menu alat untuk memproses logika kriteria lokasi terbaik.</p>
+                                </div>
+                                <div class="flex gap-3 items-start">
+                                    <span class="w-5 h-5 bg-teal-900 border border-teal-500 text-teal-300 font-bold rounded-full flex items-center justify-center shrink-0">4</span>
+                                    <p class="text-slate-300 pt-0.5">Klik pada kisi grid koordinat di peta yang menurut Anda memenuhi semua kriteria pembangunan rumah sakit.</p>
+                                </div>
+                                <div class="flex gap-3 items-start">
+                                    <span class="w-5 h-5 bg-teal-900 border border-teal-500 text-teal-300 font-bold rounded-full flex items-center justify-center shrink-0">5</span>
+                                    <p class="text-slate-300 pt-0.5">Gunakan <strong>Alat Ukur Jarak</strong> untuk memverifikasi jarak lokasi dari sungai utama (minimal jarak aman adalah 2 km pada skala peta).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-3 mt-4">
+                            <button onclick="switchTab('teori')" class="px-4 py-2 border border-slate-700 hover:bg-slate-800 text-slate-300 rounded-lg text-xs font-bold transition-all">
+                                Kembali ke Teori
+                            </button>
+                            <button onclick="switchTab('simulasi')" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 pulse-btn">
+                                Mulai Simulasi <i data-lucide="play" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-6 flex items-center justify-between border-t border-slate-800 mt-4 pt-4 text-[10px] text-slate-500">
+                    <span>Laboratorium Maya Geografi - SMAN 1 Sukasada</span>
+                    <span>Modul 1: Pengenalan Analisis Spasial SIG</span>
+                </div>
+            </section>
+
+            <!-- TAB 3: SIMULASI (Utama) -->
+            <section id="tab-simulasi" class="absolute inset-0 p-4 flex flex-col justify-between transition-all duration-300 hidden">
+                <div class="grid grid-cols-12 gap-4 flex-1 overflow-hidden">
+                    
+                    <!-- PANEL KONTROL KIRI -->
+                    <div class="col-span-4 flex flex-col justify-between bg-slate-950/70 border border-slate-800 p-4 rounded-xl overflow-y-auto custom-scroll">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-bold text-teal-400 flex items-center gap-1.5">
+                                    <i data-lucide="sliders" class="w-4 h-4"></i> Kontrol Data Spasial
+                                </h3>
+                                <button onclick="resetSimulation()" class="text-[10px] flex items-center gap-1 px-2 py-1 bg-rose-950/40 border border-rose-500/30 text-rose-300 hover:bg-rose-900/50 rounded transition-all">
+                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset
+                                </button>
+                            </div>
+
+                            <!-- Layer Toggles -->
+                            <div class="space-y-2 bg-slate-900/80 p-3 rounded-lg border border-slate-800 mb-3">
+                                <span class="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider mb-2">Layer Peta Tematik</span>
+                                
+                                <label class="flex items-center justify-between p-1.5 hover:bg-slate-800/50 rounded cursor-pointer transition-all">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="layer-topografi" checked onchange="toggleLayer('topografi')" class="w-3.5 h-3.5 text-teal-600 bg-slate-900 border-slate-700 rounded focus:ring-teal-500">
+                                        <span class="text-xs text-slate-300">1. Topografi (Kontur/Elevasi)</span>
+                                    </div>
+                                    <span class="w-3.5 h-3.5 rounded bg-gradient-to-r from-emerald-800 via-amber-700 to-yellow-600 border border-slate-700"></span>
+                                </label>
+
+                                <label class="flex items-center justify-between p-1.5 hover:bg-slate-800/50 rounded cursor-pointer transition-all">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="layer-hidrologi" checked onchange="toggleLayer('hidrologi')" class="w-3.5 h-3.5 text-teal-600 bg-slate-900 border-slate-700 rounded focus:ring-teal-500">
+                                        <span class="text-xs text-slate-300">2. Hidrologi (Aliran Sungai)</span>
+                                    </div>
+                                    <span class="w-3.5 h-3.5 rounded bg-sky-500 border border-slate-700"></span>
+                                </label>
+
+                                <label class="flex items-center justify-between p-1.5 hover:bg-slate-800/50 rounded cursor-pointer transition-all">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="layer-jalan" checked onchange="toggleLayer('jalan')" class="w-3.5 h-3.5 text-teal-600 bg-slate-900 border-slate-700 rounded focus:ring-teal-500">
+                                        <span class="text-xs text-slate-300">3. Jaringan Jalan Raya</span>
+                                    </div>
+                                    <span class="w-3.5 h-3.5 rounded bg-red-500 border border-slate-700"></span>
+                                </label>
+
+                                <label class="flex items-center justify-between p-1.5 hover:bg-slate-800/50 rounded cursor-pointer transition-all">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="layer-pemukiman" checked onchange="toggleLayer('pemukiman')" class="w-3.5 h-3.5 text-teal-600 bg-slate-900 border-slate-700 rounded focus:ring-teal-500">
+                                        <span class="text-xs text-slate-300">4. Pemukiman Penduduk</span>
+                                    </div>
+                                    <span class="w-3.5 h-3.5 rounded bg-violet-500 border border-slate-700"></span>
+                                </label>
+                            </div>
+
+                            <!-- Tools Selection -->
+                            <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 mb-3">
+                                <span class="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider mb-2">Alat Interaksi Peta</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="setInteractiveMode('select')" id="tool-select" class="tool-btn p-2 rounded bg-teal-950/60 border border-teal-500/40 text-teal-300 text-xs flex items-center justify-center gap-1.5 transition-all">
+                                        <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Pemilihan Lokasi
+                                    </button>
+                                    <button onclick="setInteractiveMode('measure')" id="tool-measure" class="tool-btn p-2 rounded bg-slate-800 border border-transparent text-slate-400 text-xs flex items-center justify-center gap-1.5 transition-all">
+                                        <i data-lucide="ruler" class="w-3.5 h-3.5"></i> Alat Ukur (Ruler)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Scale Selector -->
+                            <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                                <span class="text-[10px] text-slate-400 font-semibold block uppercase tracking-wider mb-2">Skala Kerja</span>
+                                <div class="flex items-center justify-between">
+                                    <select id="map-scale-select" onchange="changeMapScale()" class="bg-slate-950 border border-slate-800 rounded p-1 text-xs text-slate-300 outline-none w-full">
+                                        <option value="50000">1 : 50.000 (Sangat Detail)</option>
+                                        <option value="100000" selected>1 : 100.000 (Sedang)</option>
+                                        <option value="250000">1 : 250.000 (Regional)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KOTAK LOG AKTIVITAS -->
+                        <div id="activity-log" class="mt-3 p-3 bg-slate-950 border border-slate-800 rounded-lg text-[11px] text-slate-300 h-28 overflow-y-auto custom-scroll">
+                            <span class="text-teal-400 font-bold block mb-1">📋 Log Sistem Spasial:</span>
+                            <div id="log-entries" class="space-y-1 font-mono">
+                                <div class="text-emerald-500">&gt; Sistem siap. Silakan klik wilayah untuk menganalisis kesesuaian lokasi pembangunan.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AREA CANVAS PETA INTERAKTIF -->
+                    <div class="col-span-8 bg-slate-950 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col justify-between">
+                        
+                        <!-- Overlay Legend & Status di atas peta -->
+                        <div class="absolute top-3 left-3 z-10 bg-slate-950/90 border border-slate-800 p-2.5 rounded-lg text-[10px] space-y-1 text-slate-300">
+                            <div class="font-bold text-teal-400 mb-1">Legenda Peta:</div>
+                            <div class="flex items-center gap-2"><span class="w-2 h-2 bg-yellow-600 rounded"></span> Kontur Tinggi (Rentan Longsor)</div>
+                            <div class="flex items-center gap-2"><span class="w-2 h-2 bg-emerald-800 rounded"></span> Kontur Rendah (Datar & Aman)</div>
+                            <div class="flex items-center gap-2"><span class="w-2 h-2 bg-sky-500 rounded"></span> Aliran Sungai Utama (Potensi Banjir)</div>
+                            <div class="flex items-center gap-2"><span class="w-2.5 h-0.5 bg-red-500 inline-block"></span> Jaringan Jalan Utama</div>
+                            <div class="flex items-center gap-2"><span class="w-2 h-2 bg-violet-600 rounded"></span> Pemukiman Penduduk</div>
+                        </div>
+
+                        <div class="absolute top-3 right-3 z-10 bg-slate-950/90 border border-slate-800 p-2 rounded-lg text-xs font-mono text-emerald-400" id="coord-display">
+                            Koordinat: Lat: -8.125, Lon: 115.101
+                        </div>
+
+                        <!-- CANVAS RENDERING ENGINE -->
+                        <div class="flex-1 w-full relative flex items-center justify-center bg-slate-950">
+                            <canvas id="map-canvas" class="cursor-crosshair bg-slate-950 border border-teal-950/50 rounded shadow-inner" width="580" height="340"></canvas>
+                        </div>
+
+                        <!-- FOOTER KONTROL PETA -->
+                        <div class="h-10 bg-slate-950/80 border-t border-slate-800 px-4 flex items-center justify-between text-xs text-slate-400">
+                            <div class="flex items-center gap-4">
+                                <span>Skala Dinamis: <strong id="dynamic-scale-label">1 cm = 1.000 meter</strong></span>
+                                <span class="text-slate-600">|</span>
+                                <span>Status Analisis: <strong id="analysis-status-text" class="text-amber-400">Belum Ada Lokasi Terpilih</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] px-1.5 py-0.5 bg-teal-950 border border-teal-500/30 rounded text-teal-300">Peta Sukasada v1.2</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="h-6 flex items-center justify-between border-t border-slate-800 mt-3 pt-3 text-[10px] text-slate-500 shrink-0">
+                    <span>Laboratorium Maya Geografi - SMAN 1 Sukasada</span>
+                    <span>Modul 1: Pengenalan Analisis Spasial SIG</span>
+                </div>
+            </section>
+
+            <!-- TAB 4: LKPD -->
+            <section id="tab-lkpd" class="absolute inset-0 p-6 flex flex-col justify-between transition-all duration-300 hidden">
+                <div class="grid grid-cols-12 gap-6 flex-1 overflow-hidden">
+                    
+                    <!-- KIRI: INSTRUMEN PERTANYAAN -->
+                    <div class="col-span-8 bg-slate-950/30 border border-slate-800/80 rounded-xl p-5 overflow-y-auto custom-scroll flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                                <h3 class="text-md font-bold text-teal-300 flex items-center gap-1.5">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i> Lembar Kerja Peserta Didik (LKPD)
+                                </h3>
+                                <span class="text-xs bg-slate-800 px-3 py-1 rounded text-slate-300">Siswa Kelas X</span>
+                            </div>
+
+                            <!-- Question Form -->
+                            <div class="space-y-4 text-xs">
+                                <div>
+                                    <label class="block text-slate-300 font-bold mb-1">Nama Lengkap & Kelas:</label>
+                                    <input type="text" id="student-name" placeholder="Masukkan nama Anda..." class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-100 outline-none focus:border-teal-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-slate-300 font-bold mb-1.5">Pertanyaan 1: Mengapa letak sungai (Layer Hidrologi) menjadi kriteria krusial dalam pembangunan Rumah Sakit berdasarkan analisis mitigasi bencana?</label>
+                                    <textarea id="q1-answer" rows="2" placeholder="Tulis jawaban analisis Anda di sini..." class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-100 outline-none focus:border-teal-500 resize-none"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-slate-300 font-bold mb-1.5">Pertanyaan 2: Berdasarkan percobaan overlay, pada koordinat grid manakah (misal: Grid B2, C4, dll) lokasi yang paling aman dari longsor dan dekat dengan jalan utama? Mengapa?</label>
+                                    <textarea id="q2-answer" rows="2" placeholder="Hubungkan dengan data topografi dan aksesibilitas jalan raya..." class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-100 outline-none focus:border-teal-500 resize-none"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                                    <div>
+                                        <label class="block text-slate-400 font-semibold mb-1">Skala Peta Simulasi Terpilih:</label>
+                                        <select id="lkpd-scale-choice" class="w-full bg-slate-950 border border-slate-800 rounded p-1 text-slate-200 outline-none">
+                                            <option value="1:50.000">1 : 50.000</option>
+                                            <option value="1:100.000" selected>1 : 100.000</option>
+                                            <option value="1:250.000">1 : 250.000</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 font-semibold mb-1">Hasil Kelayakan Lokasi Simulasi:</label>
+                                        <span id="lkpd-sim-status" class="block py-1 text-amber-400 font-bold">Belum Menyelesaikan Simulasi</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-800">
+                            <span class="text-[10px] text-slate-400">Setelah mengisi, klik "Simpan & Unduh Laporan"</span>
+                            <div class="flex gap-2">
+                                <button onclick="saveAndDownloadReport()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Simpan & Unduh Laporan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KANAN: INSTRUKSI & STATUS EVALUASI -->
+                    <div class="col-span-4 flex flex-col justify-between bg-slate-950/60 border border-slate-800 p-5 rounded-xl text-xs text-slate-300">
+                        <div>
+                            <div class="flex items-center gap-2 text-teal-400 mb-3">
+                                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                                <span class="text-xs font-semibold uppercase tracking-wider">Lembar Evaluasi</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-white mb-2">Panduan Pengisian LKPD</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-4">
+                                Laporan ini digunakan sebagai bukti praktikum kelas Geografi SMAN 1 Sukasada. Isilah dengan argumen ilmiah hasil pengamatan dari tab Simulasi.
+                            </p>
+                            <div class="space-y-2.5">
+                                <div class="p-2 bg-slate-900 border border-slate-800 rounded">
+                                    <span class="font-bold text-teal-400 block mb-0.5">Skor Kepatuhan Kriteria:</span>
+                                    <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden mt-1">
+                                        <div id="sim-score-bar" class="bg-teal-500 h-full w-0 transition-all duration-500"></div>
+                                    </div>
+                                    <span id="sim-score-text" class="text-[10px] text-slate-400 mt-1 block">Tingkat Kesesuaian: 0%</span>
+                                </div>
+                                <div class="p-2.5 bg-slate-900 border border-slate-800 rounded text-slate-400">
+                                    <p class="text-[10px]"><strong>Catatan Guru:</strong> Gunakan alat ukur secara presisi pada tab simulasi untuk mendapatkan kesesuaian lokasi yang sempurna (Skor 100%).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-teal-950/30 border border-teal-500/20 rounded-lg text-teal-300 text-[11px] flex gap-2">
+                            <i data-lucide="award" class="w-5 h-5 text-teal-400 shrink-0"></i>
+                            <span>Evaluasi sistem berjalan otomatis berdasarkan ketepatan titik koordinat yang Anda tentukan di tab Simulasi.</span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="h-6 flex items-center justify-between border-t border-slate-800 mt-4 pt-4 text-[10px] text-slate-500">
+                    <span>Laboratorium Maya Geografi - SMAN 1 Sukasada</span>
+                    <span>Modul 1: Pengenalan Analisis Spasial SIG</span>
+                </div>
+            </section>
+
+            <!-- TAB 5: PENGEMBANG -->
+            <section id="tab-pengembang" class="absolute inset-0 p-6 flex flex-col justify-between transition-all duration-300 hidden">
+                <div class="grid grid-cols-12 gap-6 flex-1 overflow-hidden">
+                    <div class="col-span-4 flex flex-col justify-between bg-slate-950/60 border border-slate-800 p-5 rounded-xl">
+                        <div class="text-center">
+                            <div class="w-24 h-24 mx-auto rounded-full bg-teal-950 border-2 border-teal-500/50 flex items-center justify-center text-teal-400 mb-4 shadow-lg shadow-teal-500/10">
+                                <i data-lucide="school" class="w-12 h-12"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white leading-snug">SMA Negeri 1 Sukasada</h3>
+                            <p class="text-xs text-teal-400">Buleleng, Bali, Indonesia</p>
+                            <p class="text-[11px] text-slate-400 mt-3 px-2 leading-relaxed">
+                                Institusi pendidikan menengah atas yang berkomitmen mengintegrasikan teknologi terkini guna menciptakan pembelajaran sains yang bermakna dan interaktif.
+                            </p>
+                        </div>
+                        <div class="border-t border-slate-800 pt-3 text-center text-xs text-slate-400">
+                            <span>Sukasada, Buleleng, Bali</span>
+                        </div>
+                    </div>
+
+                    <div class="col-span-8 bg-slate-950/30 border border-slate-800/80 rounded-xl p-5 overflow-y-auto custom-scroll flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-md font-semibold text-teal-300 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="terminal" class="w-4 h-4"></i> Tim Teknis & Lab Maya Geografi
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                Aplikasi Lab Maya Analisis Spasial & SIG ini dikembangkan khusus sebagai instrumen pembelajaran geografi interaktif Kelas X (Fase E) Kurikulum Merdeka untuk SMA Negeri 1 Sukasada.
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-4 text-xs">
+                                <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-lg">
+                                    <span class="text-teal-400 font-bold block">Penyusun Materi Geografi:</span>
+                                    <span class="text-slate-300">Tim Musyawarah Guru Mata Pelajaran (MGMP) Geografi SMAN 1 Sukasada</span>
+                                </div>
+                                <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-lg">
+                                    <span class="text-teal-400 font-bold block">Teknologi Rekayasa Web:</span>
+                                    <span class="text-slate-300">HTML5, Tailwind CSS, JavaScript Canvas, dan Web Audio Synthesizer Engine.</span>
+                                </div>
+                                <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-lg">
+                                    <span class="text-teal-400 font-bold block">Sasaran Capaian:</span>
+                                    <span class="text-slate-300">Siswa memahami peta dinamis, sistem pengindraan jauh dasar, dan operasi spasial SIG komputer.</span>
+                                </div>
+                                <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-lg">
+                                    <span class="text-teal-400 font-bold block">Tahun Rilis:</span>
+                                    <span class="text-slate-300">2026 / 2027</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-[11px] text-slate-400 bg-slate-900/40 p-3 rounded border border-slate-800/50 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                            <span>Hak Cipta Dilindungi Undang-Undang. Penggunaan bebas diijinkan untuk kalangan akademik sekolah se-kabupaten Buleleng.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-6 flex items-center justify-between border-t border-slate-800 mt-4 pt-4 text-[10px] text-slate-500">
+                    <span>Laboratorium Maya Geografi - SMAN 1 Sukasada</span>
+                    <span>Modul 1: Pengenalan Analisis Spasial SIG</span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- AUDIO ENGINE & WEB INTERACTIVE SCRIPT -->
+    <script>
+        // === AUDIO SYNTHESIZER ENGINE (Web Audio API) ===
+        // Mencegah dependensi ke file MP3 eksternal agar aman dan mandiri
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isMuted = false;
+
+        function playSynthSound(type) {
+            if (isMuted) return;
+            
+            try {
+                // Pastikan context berjalan (keamanan browser)
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    // Beep ringan untuk navigasi
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.08, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'success') {
+                    // Chime ceria untuk jawaban benar / lokasi tepat
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gainNode.gain.setValueAtTime(0.12, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'fail') {
+                    // Suara dengungan rendah untuk kesalahan analisis
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.3);
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'toggle') {
+                    // Transisi halus untuk layer peta
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(500, now + 0.08);
+                    gainNode.gain.setValueAtTime(0.05, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'reset') {
+                    // Efek penyapuan (whoosh)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.4);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+            } catch (error) {
+                console.warn("Audio Context tidak diizinkan atau tidak didukung pada peramban ini.");
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('sound-icon');
+            if (isMuted) {
+                icon.setAttribute('data-lucide', 'volume-x');
+                document.getElementById('sound-btn').classList.add('text-rose-400');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-2');
+                document.getElementById('sound-btn').classList.remove('text-rose-400');
+            }
+            lucide.createIcons();
+            playSynthSound('click');
+        }
+
+        // === TAB MANAGEMENT ===
+        function switchTab(tabName) {
+            playSynthSound('click');
+            
+            // Sembunyikan semua tab
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Tampilkan tab terpilih
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // Set tombol aktif
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800";
+            });
+
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-teal-400 bg-teal-950/40 border border-teal-500/30";
+            
+            // Re-render canvas jika membuka simulasi
+            if (tabName === 'simulasi') {
+                setTimeout(drawMap, 100);
+            }
+        }
+
+        // === SIMULASI SPASIAL ENGINE ===
+        const canvas = document.getElementById('map-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Parameter Peta Utama
+        const layers = {
+            topografi: true,
+            hidrologi: true,
+            jalan: true,
+            pemukiman: true
+        };
+
+        let interactiveMode = 'select'; // 'select' atau 'measure'
+        let currentScale = 100000;      // default 1:100.000
+        let selectedCell = null;        // Grid sel koordinat terpilih {col, row}
+        let measurementPoints = [];     // Untuk alat ukur jarak
+
+        // Desain Grid Peta Spasial (10x10 Grid)
+        const gridSize = 10;
+        const cellWidth = canvas.width / gridSize;
+        const cellHeight = canvas.height / gridSize;
+
+        // Peta Spasial Sintetis Geografis Sukasada
+        // Keterangan Data per koordinat grid:
+        // 0: Dataran Rendah Aman, 1: Sungai, 2: Lereng Terjal/Kontur Tinggi, 3: Jalan Utama, 4: Pemukiman
+        const geographicMap = [
+            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], // Lereng atas (Pegunungan Sukasada)
+            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+            [2, 2, 2, 1, 1, 2, 2, 2, 2, 2], // Sungai dimulai dari bukit
+            [0, 0, 0, 1, 0, 0, 0, 2, 2, 0],
+            [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], // Jalan Raya Utama membentang horizontal
+            [0, 4, 4, 1, 0, 4, 0, 0, 0, 0], // Pemukiman (4) & Sungai (1)
+            [0, 4, 4, 1, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+        ];
+
+        // Koordinat Geografis Wilayah Sukasada
+        const baseLat = -8.1250;
+        const baseLon = 115.1010;
+
+        function getGeographicCoords(px, py) {
+            const lon = baseLon + (px / canvas.width) * 0.05;
+            const lat = baseLat - (py / canvas.height) * 0.03;
+            return { lat: lat.toFixed(4), lon: lon.toFixed(4) };
+        }
+
+        // Menggambar Peta berdasarkan Layer yang aktif
+        function drawMap() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Gambar Base Map (Warna dasar dataran)
+            ctx.fillStyle = '#131c2e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Iterasi Grid Spasial
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const x = c * cellWidth;
+                    const y = r * cellHeight;
+
+                    // A. Layer Topografi (Kontur Terjal)
+                    if (layers.topografi && geographicMap[r][c] === 2) {
+                        ctx.fillStyle = '#b45309'; // Coklat Lereng Pegunungan
+                        ctx.fillRect(x, y, cellWidth, cellHeight);
+                        // Tambahkan tekstur kontur garis sirkuler sederhana
+                        ctx.strokeStyle = '#78350f';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x + 5, y + 5, cellWidth - 10, cellHeight - 10);
+                    } else if (layers.topografi) {
+                        ctx.fillStyle = '#064e3b'; // Dataran Hijau subur aman
+                        ctx.fillRect(x, y, cellWidth, cellHeight);
+                    }
+
+                    // B. Layer Pemukiman
+                    if (layers.pemukiman && geographicMap[r][c] === 4) {
+                        ctx.fillStyle = '#7c3aed'; // Ungu Pemukiman
+                        ctx.fillRect(x + 6, y + 6, cellWidth - 12, cellHeight - 12);
+                        // Detail rumah
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.strokeRect(x + 8, y + 8, cellWidth - 16, cellHeight - 16);
+                    }
+
+                    // C. Layer Hidrologi (Sungai Aliran)
+                    if (layers.hidrologi && geographicMap[r][c] === 1) {
+                        ctx.fillStyle = '#0ea5e9'; // Biru Air Sungai
+                        ctx.fillRect(x, y, cellWidth, cellHeight);
+                    }
+
+                    // D. Layer Jalan Utama (Jalan Raya)
+                    if (layers.jalan && geographicMap[r][c] === 3) {
+                        ctx.fillStyle = '#ef4444'; // Merah Jalan Raya
+                        ctx.fillRect(x, y + cellHeight/3, cellWidth, cellHeight/3);
+                    }
+                }
+            }
+
+            // Gambar Grid Garis Tipis Transparan
+            ctx.strokeStyle = 'rgba(13, 148, 136, 0.15)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= gridSize; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * cellWidth, 0);
+                ctx.lineTo(i * cellWidth, canvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellHeight);
+                ctx.lineTo(canvas.width, i * cellHeight);
+                ctx.stroke();
+            }
+
+            // Render Titik Pemilihan Lokasi Jika Ada
+            if (selectedCell) {
+                const sx = selectedCell.col * cellWidth;
+                const sy = selectedCell.row * cellHeight;
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(sx + 2, sy + 2, cellWidth - 4, cellHeight - 4);
+                
+                // Logo Palang Rumah Sakit Sederhana
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(sx + cellWidth/2 - 3, sy + 4, 6, cellHeight - 8);
+                ctx.fillRect(sx + 4, sy + cellHeight/2 - 3, cellWidth - 8, 6);
+            }
+
+            // Render Alat Ukur Jarak (Ruler)
+            if (measurementPoints.length > 0) {
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 5]);
+                
+                ctx.beginPath();
+                ctx.moveTo(measurementPoints[0].x, measurementPoints[0].y);
+                for (let k = 1; k < measurementPoints.length; k++) {
+                    ctx.lineTo(measurementPoints[k].x, measurementPoints[k].y);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]); // Matikan set dasher
+
+                // Gambar lingkaran kecil untuk setiap titik ukur
+                measurementPoints.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+            }
+        }
+
+        // Aksi Pengaktifan/Penonaktifan Layer
+        function toggleLayer(layerName) {
+            layers[layerName] = document.getElementById(`layer-${layerName}`).checked;
+            playSynthSound('toggle');
+            logEvent(`Layer ${layerName.toUpperCase()} diubah statusnya.`);
+            drawMap();
+        }
+
+        // Ganti Mode Alat Interaktif
+        function setInteractiveMode(mode) {
+            interactiveMode = mode;
+            playSynthSound('click');
+            
+            // Ganti tombol UI aktif
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.className = "tool-btn p-2 rounded bg-slate-800 border border-transparent text-slate-400 text-xs flex items-center justify-center gap-1.5 transition-all";
+            });
+            document.getElementById(`tool-${mode}`).className = "tool-btn p-2 rounded bg-teal-950/60 border border-teal-500/40 text-teal-300 text-xs flex items-center justify-center gap-1.5 transition-all";
+
+            if (mode === 'measure') {
+                measurementPoints = [];
+                logEvent(`Mode Alat Ukur Jarak aktif. Klik 2 titik di peta untuk mengukur.`);
+            } else {
+                logEvent(`Mode Pemilihan Lokasi aktif. Klik grid tanah yang dinilai cocok.`);
+            }
+            drawMap();
+        }
+
+        // Reset Simulasi ke kondisi awal
+        function resetSimulation() {
+            playSynthSound('reset');
+            layers.topografi = true;
+            layers.hidrologi = true;
+            layers.jalan = true;
+            layers.pemukiman = true;
+
+            document.getElementById('layer-topografi').checked = true;
+            document.getElementById('layer-hidrologi').checked = true;
+            document.getElementById('layer-jalan').checked = true;
+            document.getElementById('layer-pemukiman').checked = true;
+
+            selectedCell = null;
+            measurementPoints = [];
+            interactiveMode = 'select';
+            currentScale = 100000;
+            document.getElementById('map-scale-select').value = "100000";
+
+            document.getElementById('log-entries').innerHTML = `<div class="text-emerald-500">&gt; Sistem direset. Peta kembali ke kondisi awal.</div>`;
+            document.getElementById('analysis-status-text').innerText = "Belum Ada Lokasi Terpilih";
+            document.getElementById('analysis-status-text').className = "text-amber-400";
+            
+            // Reset LKPD
+            document.getElementById('lkpd-sim-status').innerText = "Belum Menyelesaikan Simulasi";
+            document.getElementById('lkpd-sim-status').className = "block py-1 text-amber-400 font-bold";
+            document.getElementById('sim-score-bar').style.width = "0%";
+            document.getElementById('sim-score-text').innerText = "Tingkat Kesesuaian: 0%";
+
+            changeMapScale();
+            drawMap();
+        }
+
+        // Ganti Skala Kerja Peta
+        function changeMapScale() {
+            currentScale = parseInt(document.getElementById('map-scale-select').value);
+            const scaleText = document.getElementById('dynamic-scale-label');
+            
+            // Konversi cm ke meter berdasarkan pilihan skala
+            if (currentScale === 50000) {
+                scaleText.innerText = "1 cm = 500 meter";
+            } else if (currentScale === 100000) {
+                scaleText.innerText = "1 cm = 1.000 meter";
+            } else if (currentScale === 250000) {
+                scaleText.innerText = "1 cm = 2.500 meter";
+            }
+            playSynthSound('click');
+            logEvent(`Skala diubah menjadi 1 : ${currentScale.toLocaleString('id-ID')}`);
+        }
+
+        // Log Aktivitas Logger
+        function logEvent(text) {
+            const logBox = document.getElementById('log-entries');
+            logBox.innerHTML += `<div class="text-slate-300">&gt; ${text}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // Analisis Logika Keruangan (Spatial Query Logic)
+        function analyzeLocation(col, row) {
+            // Hitung kriteria kesesuaian dari grid yang diklik
+            // Skenario Sempurna: Koordinat Cokelat atau dekat pemukiman, di samping jalan utama, jauh dari lereng curam, tidak basah.
+            // Di grid, baris index 3-4 dan dekat sungai/jalan adalah strategis.
+            // Lokasi Sempurna di GRID: baris 3, kolom 2 atau baris 3, kolom 4 atau baris 5, kolom 4.
+            // Mari hitung parameter kepuasan:
+            
+            let isOnSteepSlope = geographicMap[row][col] === 2;
+            let isWater = geographicMap[row][col] === 1;
+            let isOnRoad = geographicMap[row][col] === 3;
+            let isSettlement = geographicMap[row][col] === 4;
+
+            // Cek kedekatan dengan Jalan Raya (mencari apakah ada jalan di tetangga)
+            let nearRoad = false;
+            for (let r = Math.max(0, row-1); r <= Math.min(9, row+1); r++) {
+                if (geographicMap[r][col] === 3) nearRoad = true;
+            }
+
+            // Cek kedekatan dengan Sungai (Hidrologi) - Minimal jarak aman adalah 1 kotak menjauh untuk menghindari banjir bandang
+            let nearRiver = false;
+            if (geographicMap[row][col] === 1) nearRiver = true;
+            // Evaluasi tetangga langsung
+            if (col > 0 && geographicMap[row][col-1] === 1) nearRiver = true;
+            if (col < 9 && geographicMap[row][col+1] === 1) nearRiver = true;
+            if (row > 0 && geographicMap[row-1][col] === 1) nearRiver = true;
+            if (row < 9 && geographicMap[row+1][col] === 1) nearRiver = true;
+
+            // Cek Kedekatan Pemukiman
+            let nearSettlement = false;
+            for (let r = Math.max(0, row-1); r <= Math.min(9, row+1); r++) {
+                for (let c = Math.max(0, col-1); c <= Math.min(9, col+1); c++) {
+                    if (geographicMap[r][c] === 4) nearSettlement = true;
+                }
+            }
+
+            let score = 0;
+            let notes = [];
+
+            if (isOnSteepSlope) {
+                score += 10;
+                notes.push("Rawan tanah longsor (lereng terjal Pegunungan)");
+            } else {
+                score += 30; // Poin karena berada di dataran rendah aman
+            }
+
+            if (isWater) {
+                score += 0;
+                notes.push("Wilayah perairan sungai (tidak dapat didirikan bangunan)");
+            } else if (nearRiver) {
+                score += 10;
+                notes.push("Terlalu dekat dengan aliran sungai (Sempadan banjir tinggi)");
+            } else {
+                score += 25; // Poin aman banjir
+            }
+
+            if (isOnRoad) {
+                score += 15;
+                notes.push("Menabrak badan jalan raya utama");
+            } else if (nearRoad) {
+                score += 25; // Poin aksesibilitas luar biasa
+            } else {
+                score += 5;
+                notes.push("Jauh dari infrastruktur jalan raya");
+            }
+
+            if (isSettlement) {
+                score += 10;
+                notes.push("Menggusur pemukiman padat penduduk");
+            } else if (nearSettlement) {
+                score += 20; // Poin target sasaran pasien optimal
+            } else {
+                score += 5;
+                notes.push("Jauh dari jangkauan pemukiman warga");
+            }
+
+            // Koreksi total score batas atas
+            score = Math.min(100, score);
+
+            // Perbarui UI Analisis
+            const statusLabel = document.getElementById('analysis-status-text');
+            const lkpdStatus = document.getElementById('lkpd-sim-status');
+            
+            if (score >= 80) {
+                playSynthSound('success');
+                statusLabel.innerText = `Lokasi Sangat Layak (${score}%)`;
+                statusLabel.className = "text-emerald-400 font-bold";
+                lkpdStatus.innerText = `SANGAT LAYAK (Skor Kelayakan: ${score}%)`;
+                lkpdStatus.className = "block py-1 text-emerald-400 font-bold";
+                logEvent(`🎉 Analisis Berhasil! Grid [Baris: ${row+1}, Kolom: ${col+1}] sangat direkomendasikan.`);
+            } else if (score >= 50) {
+                playSynthSound('click');
+                statusLabel.innerText = `Cukup Layak (${score}%)`;
+                statusLabel.className = "text-yellow-400 font-bold";
+                lkpdStatus.innerText = `CUKUP LAYAK (Skor Kelayakan: ${score}%)`;
+                lkpdStatus.className = "block py-1 text-yellow-400 font-bold";
+                logEvent(`⚠️ Peringatan Spasial: Grid [Baris: ${row+1}, Kolom: ${col+1}] kurang ideal. Kendala: ${notes.join(', ')}.`);
+            } else {
+                playSynthSound('fail');
+                statusLabel.innerText = `Tidak Layak (${score}%)`;
+                statusLabel.className = "text-rose-500 font-bold";
+                lkpdStatus.innerText = `TIDAK LAYAK (Skor Kelayakan: ${score}%)`;
+                lkpdStatus.className = "block py-1 text-rose-500 font-bold";
+                logEvent(`❌ Lokasi Ditolak! Grid [Baris: ${row+1}, Kolom: ${col+1}] berbahaya atau melanggar aturan tata ruang. Faktor: ${notes.join(', ')}.`);
+            }
+
+            // Sinkronkan ke progress bar LKPD
+            document.getElementById('sim-score-bar').style.width = `${score}%`;
+            document.getElementById('sim-score-text').innerText = `Tingkat Kesesuaian: ${score}%`;
+        }
+
+        // Listener Event Klik Pada Canvas Peta
+        canvas.addEventListener('mousedown', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            // Proporsi skala koordinat canvas asli vs ukuran display
+            const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            const col = Math.floor(px / cellWidth);
+            const row = Math.floor(py / cellHeight);
+
+            // Ambil info koordinat geografis
+            const geo = getGeographicCoords(px, py);
+            document.getElementById('coord-display').innerText = `Lat: ${geo.lat}, Lon: ${geo.lon}`;
+
+            if (interactiveMode === 'select') {
+                if (col >= 0 && col < gridSize && row >= 0 && row < gridSize) {
+                    selectedCell = { col, row };
+                    logEvent(`Memilih titik evaluasi koordinat Grid [Baris ${row+1}, Kolom ${col+1}]...`);
+                    analyzeLocation(col, row);
+                    drawMap();
+                }
+            } else if (interactiveMode === 'measure') {
+                if (measurementPoints.length >= 2) {
+                    measurementPoints = []; // Reset jika sudah ada 2 titik
+                }
+                
+                measurementPoints.push({ x: px, y: py });
+                playSynthSound('click');
+
+                if (measurementPoints.length === 2) {
+                    // Hitung Jarak Euclidean antar titik
+                    const dx = measurementPoints[1].x - measurementPoints[0].x;
+                    const dy = measurementPoints[1].y - measurementPoints[0].y;
+                    const pixelDist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    // Asumsikan lebar canvas merepresentasikan bentangan nyata 10 km (10.000 meter)
+                    const realDistMeter = (pixelDist / canvas.width) * 10000;
+                    const realDistKm = (realDistMeter / 1000).toFixed(2);
+
+                    logEvent(`📏 Pengukuran Jarak Berhasil: ${realDistKm} km di Lapangan.`);
+                }
+                drawMap();
+            }
+        });
+
+        // Hover Effect untuk Koordinat Dinamis di Peta
+        canvas.addEventListener('mousemove', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            const geo = getGeographicCoords(px, py);
+            document.getElementById('coord-display').innerText = `Lat: ${geo.lat}, Lon: ${geo.lon}`;
+        });
+
+        // === FULLSCREEN ACTION ===
+        function toggleFullscreen() {
+            const container = document.getElementById('lab-container');
+            playSynthSound('click');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(err => {
+                    console.error(`Gagal masuk ke mode layar penuh: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // === EKSPOR DATA / CETAK LAPORAN LKPD ===
+        function saveAndDownloadReport() {
+            const name = document.getElementById('student-name').value.trim();
+            const q1 = document.getElementById('q1-answer').value.trim();
+            const q2 = document.getElementById('q2-answer').value.trim();
+            const scale = document.getElementById('lkpd-scale-choice').value;
+            const status = document.getElementById('lkpd-sim-status').innerText;
+
+            if (!name) {
+                playSynthSound('fail');
+                alert("Harap isi Nama Lengkap Anda terlebih dahulu!");
+                return;
+            }
+
+            playSynthSound('success');
+
+            // Format teks dokumen laporan
+            const reportContent = `
+======================================================
+     LAPORAN PRAKTIKUM VIRTUAL - GEOGRAFI SMANSADA
+               SMA NEGERI 1 SUKASADA
+======================================================
+
+NAMA LENGKAP : ${name}
+KELAS        : X (Fase E)
+TANGGAL      : ${new Date().toLocaleDateString('id-ID')}
+MATERI       : Aspek Dasar Geografi & SIG Komputer
+
+------------------------------------------------------
+1. STATUS SIMULASI EVALUASI KELAYAKAN LOKASI:
+   * Skala Analisis Peta: ${scale}
+   * Status Kelayakan Spasial: ${status}
+
+------------------------------------------------------
+2. JAWABAN INSTRUMEN PERTANYAAN LKPD:
+
+   Pertanyaan 1: Mengapa letak sungai (Layer Hidrologi) menjadi 
+   kriteria krusial dalam pembangunan Rumah Sakit berdasarkan 
+   analisis mitigasi bencana?
+   
+   Jawaban Anda:
+   "${q1 || 'Belum diisi.'}"
+
+   --------------------------------------------------
+   Pertanyaan 2: Berdasarkan percobaan overlay, pada koordinat grid 
+   manakah lokasi yang paling aman dari longsor dan dekat dengan jalan utama?
+   
+   Jawaban Anda:
+   "${q2 || 'Belum diisi.'}"
+
+------------------------------------------------------
+Dokumen ini dibuat otomatis oleh Sistem Lab Maya Geografi SMAN 1 Sukasada.
+Maju Bersama, Hebat Semua!
+======================================================
+`;
+
+            // Membuat Blob untuk diunduh sebagai file teks .txt
+            const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan_Lab_Geografi_${name.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            logEvent(`Laporan praktikum atas nama ${name} berhasil diunduh.`);
+        }
+
+        // Inisialisasi awal saat halaman termuat
+        window.onload = function() {
+            lucide.createIcons();
+            drawMap();
+            changeMapScale();
+        };
+    </script>
+</body>
+</html>
